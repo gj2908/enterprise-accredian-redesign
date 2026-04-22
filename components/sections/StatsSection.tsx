@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { fetchStats, type Stat } from "@/lib/api";
+import type { Stat } from "@/lib/api";
 
 function CountUp({ target, suffix }: { target: string; suffix?: string }) {
   const [display, setDisplay] = useState("0");
@@ -37,8 +37,23 @@ function CountUp({ target, suffix }: { target: string; suffix?: string }) {
 
 export default function StatsSection() {
   const [stats, setStats] = useState<Stat[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => { fetchStats().then(setStats); }, []);
+  useEffect(() => {
+    async function loadStats() {
+      try {
+        const response = await fetch("/api/stats");
+        if (!response.ok) throw new Error("Failed to fetch stats");
+        const result = await response.json();
+        setStats(result.data || []);
+      } catch (error) {
+        console.error("Error loading stats:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadStats();
+  }, []);
 
   return (
     <section id="why" className="py-24 bg-white">

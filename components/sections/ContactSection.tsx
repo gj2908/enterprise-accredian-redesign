@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { submitEnquiry } from "@/lib/api";
 import { CheckCircle2, Loader2, Send, Phone, Mail, Calendar, ArrowRight } from "lucide-react";
 
 const teamSizes = [
@@ -37,12 +36,19 @@ export default function ContactSection() {
     setError("");
     setLoading(true);
     try {
-      const result = await submitEnquiry(form);
+      const response = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const result = await response.json();
       if (result.success) {
         setSuccess(true);
         setForm({ name: "", email: "", company: "", teamSize: "", message: "" });
+      } else {
+        setError(result.error || "Something went wrong. Please try again.");
       }
-    } catch {
+    } catch (error) {
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);

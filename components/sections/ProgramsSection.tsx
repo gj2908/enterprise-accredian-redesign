@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchPrograms, type Program } from "@/lib/api";
+import { type Program } from "@/lib/api";
 import { Clock, Users, Star, ArrowRight, Filter } from "lucide-react";
 
 const categoryColors: Record<string, string> = {
@@ -54,10 +54,23 @@ function ProgramCard({ program }: { program: Program }) {
 export default function ProgramsSection() {
   const [programs, setPrograms] = useState<Program[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState("All");
 
   useEffect(() => {
-    fetchPrograms().then((data) => { setPrograms(data); setLoading(false); });
+    async function loadPrograms() {
+      try {
+        const response = await fetch("/api/programs");
+        if (!response.ok) throw new Error("Failed to fetch programs");
+        const result = await response.json();
+        setPrograms(result.data || []);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Error loading programs");
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadPrograms();
   }, []);
 
   const filtered = activeCategory === "All" ? programs : programs.filter((p) => p.category === activeCategory);
@@ -96,7 +109,17 @@ export default function ProgramsSection() {
           ))}
         </div>
 
-        {loading ? (
+        {error ? (
+          <div className="text-center py-12">
+            <p className="text-red-600 font-semibold">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="mt-4 px-4 py-2 bg-[#0057FF] text-white rounded-lg hover:bg-[#0047cc] transition"
+            >
+              Retry
+            </button>
+          </div>
+        ) : loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="card animate-pulse">
