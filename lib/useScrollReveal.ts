@@ -1,0 +1,30 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+export function useScrollReveal() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.12 }
+    );
+
+    // Observe all .reveal elements inside
+    const reveals = el.querySelectorAll(".reveal");
+    reveals.forEach((r) => observer.observe(r));
+
+    return () => observer.disconnect();
+  }, []);
+
+  return ref;
+}
